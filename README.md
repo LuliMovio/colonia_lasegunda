@@ -52,6 +52,7 @@ Endpoints:
 
 - `POST /api/auth/login`
 - `GET /api/auth/perfil`
+- `GET /api/estadisticas` — rejunte de datos para el panel de administración (solo admin)
 - `GET/POST/PUT/DELETE /api/admins`
 - `GET/POST/PUT/DELETE /api/coordinadores`
 - `GET/POST/PUT/DELETE /api/profesores`
@@ -75,6 +76,20 @@ La URL de la API se cambia en `frontend/lib/config/api_config.dart`:
 - Chrome / Windows / macOS → `http://localhost:3000/api`
 - Emulador Android → `http://10.0.2.2:3000/api`
 - Dispositivo físico → IP local de la PC
+
+## Módulo de estadísticas
+
+Visible solo para el perfil administrador desde el inicio (`Supervisión → Estadísticas`).
+
+Muestra:
+
+- Temporada activa o última cargada.
+- Resumen: colonos, responsables, personal activo, grupos, recorridos, vehículos, paradas y zonas.
+- Personal por rol (`PROFESOR`, `COORDINADOR`, etc.).
+- Jornada de hoy: asistencia de colonos y personal, recorridos/pasajeros/eventos de transporte, alertas y solicitudes pendientes, reemplazos y actividades.
+- Bloque "Informes virtuales" con placeholders para desarrollar después.
+
+Los valores salen directamente de las tablas existentes. Si las tablas están vacías, los contadores aparecen en 0.
 
 ## Verificación ya realizada
 

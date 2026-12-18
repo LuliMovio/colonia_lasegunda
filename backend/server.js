@@ -7,6 +7,7 @@ import adminRoutes from './src/routes/admin.routes.js';
 import coordinadorRoutes from './src/routes/coordinador.routes.js';
 import profesorRoutes from './src/routes/profesor.routes.js';
 import colonoRoutes from './src/routes/colono.routes.js';
+import estadisticasRoutes from './src/routes/estadisticas.routes.js';
 
 dotenv.config();
 
@@ -25,6 +26,7 @@ app.use('/api/admins', adminRoutes);
 app.use('/api/coordinadores', coordinadorRoutes);
 app.use('/api/profesores', profesorRoutes);
 app.use('/api/colonos', colonoRoutes);
+app.use('/api/estadisticas', estadisticasRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ mensaje: `Ruta no encontrada: ${req.method} ${req.path}` });
