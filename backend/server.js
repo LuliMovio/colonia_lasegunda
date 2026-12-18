@@ -1,0 +1,35 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+
+import authRoutes from './src/routes/auth.routes.js';
+import adminRoutes from './src/routes/admin.routes.js';
+import coordinadorRoutes from './src/routes/coordinador.routes.js';
+import profesorRoutes from './src/routes/profesor.routes.js';
+import colonoRoutes from './src/routes/colono.routes.js';
+
+dotenv.config();
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, nombre: 'Colonia La Segunda API' });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/admins', adminRoutes);
+app.use('/api/coordinadores', coordinadorRoutes);
+app.use('/api/profesores', profesorRoutes);
+app.use('/api/colonos', colonoRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ mensaje: `Ruta no encontrada: ${req.method} ${req.path}` });
+});
+
+app.listen(PORT, () => {
+  console.log(`Servidor escuchando en http://localhost:${PORT}`);
+});
