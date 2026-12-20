@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/estadisticas.dart';
 import '../services/api_client.dart';
@@ -79,7 +79,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                 children: [
                   _Encabezado(datos: datos),
                   const SizedBox(height: 20),
-                  _TituloSeccion('Resumen general'),
+                  const _TituloSeccion('Resumen general'),
                   const SizedBox(height: 12),
                   LayoutBuilder(
                     builder: (context, constraints) {
@@ -149,7 +149,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                     },
                   ),
                   const SizedBox(height: 22),
-                  _TituloSeccion('Personal por rol'),
+                  const _TituloSeccion('Personal por rol'),
                   const SizedBox(height: 12),
                   _Panel(
                     child: datos.personalPorRol.isEmpty
@@ -188,7 +188,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                           ),
                   ),
                   const SizedBox(height: 22),
-                  _TituloSeccion('Jornada de hoy'),
+                  const _TituloSeccion('Jornada de hoy'),
                   const SizedBox(height: 12),
                   _Panel(
                     child: Column(
@@ -277,7 +277,7 @@ class _EstadisticasScreenState extends State<EstadisticasScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  _TituloSeccion('Informes virtuales'),
+                  const _TituloSeccion('Informes virtuales'),
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
