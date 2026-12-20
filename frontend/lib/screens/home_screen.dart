@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -84,7 +85,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 26,
-                      backgroundColor: Color(0xFF2E7D5B).withOpacity(0.12),
+                      backgroundColor: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
                       child: Text(
                         _iniciales(usuario?.nombreCompleto ?? 'U'),
                         style: const TextStyle(
@@ -150,7 +151,7 @@ class HomeScreen extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2E7D5B).withOpacity(0.12),
+                            color: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
@@ -321,7 +322,7 @@ class _ModuloCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: modulo.color.withOpacity(0.12),
+                  color: modulo.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(modulo.icono, color: modulo.color),

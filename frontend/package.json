@@ -4,6 +4,6 @@
   "private": true,
   "description": "Atajo para levantar la app Flutter desde npm.",
   "scripts": {
-    "dev": "C:\\Users\\Administrador\\flutter\\bin\\flutter.bat run -d web-server --web-port 5000"
+    "dev": "C:\\Users\\Administrador\\flutter\\bin\\flutter.bat run -d web-server --web-port 5100"
   }
 }

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../models/usuario.dart';
@@ -258,7 +259,8 @@ class _UsuarioFormScreenState extends State<UsuarioFormScreen> {
                       title: const Text('Usuario activo'),
                       subtitle: const Text('Puede iniciar sesión en el sistema'),
                       value: _activo,
-                      activeColor: widget.color,
+                      activeThumbColor: widget.color,
+                      activeTrackColor: widget.color.withValues(alpha: 0.5),
                       onChanged: (value) => setState(() => _activo = value),
                     ),
                     const SizedBox(height: 20),

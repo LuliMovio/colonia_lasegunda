@@ -12,7 +12,6 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.3.2
 
-  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

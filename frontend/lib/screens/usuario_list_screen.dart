@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../models/usuario.dart';
@@ -181,7 +182,7 @@ class _UsuarioListScreenState extends State<UsuarioListScreen> {
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: CircleAvatar(
-                    backgroundColor: widget.color.withOpacity(0.12),
+                    backgroundColor: widget.color.withValues(alpha: 0.12),
                     child: Text(
                       _iniciales(usuario.nombreCompleto),
                       style: TextStyle(color: widget.color, fontWeight: FontWeight.w700),

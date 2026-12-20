@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../services/api_client.dart';
@@ -93,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: 72,
                             height: 72,
                             decoration: BoxDecoration(
-                              color: Color(0xFF2E7D5B).withOpacity(0.12),
+                              color: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
