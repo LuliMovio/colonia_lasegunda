@@ -1,0 +1,9 @@
+{
+  "name": "colonia-lasegunda-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Atajo para levantar la app Flutter desde npm.",
+  "scripts": {
+    "dev": "C:\\Users\\Administrador\\flutter\\bin\\flutter.bat run -d web-server --web-port 5000"
+  }
+}

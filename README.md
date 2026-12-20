@@ -66,7 +66,21 @@ Los ABM requieren token JWT de un administrador.
 cd frontend
 flutter pub get
 flutter create .   # solo la primera vez, si faltan carpetas de plataforma
-flutter run -d chrome
+npm run dev        # atajo que levanta Flutter en http://localhost:5000
+```
+
+También podés correr Flutter directamente:
+
+```bash
+flutter run -d web-server --web-port 5000
+```
+
+Si sale `Failed to bind web development server / failed to create server socket`, es porque ya hay otra instancia usando el puerto 5000. Cerrá esa terminal o liberá el puerto:
+
+```powershell
+$p = Get-NetTCPConnection -LocalPort 5000 -State Listen | Select-Object -ExpandProperty OwningProcess
+Stop-Process -Id $p -Force
+npm run dev
 ```
 
 Ingreso: `admin@colonia.com` / `admin123`.
