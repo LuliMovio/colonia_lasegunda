@@ -83,6 +83,29 @@ class ApiClient {
     return _handleResponse(response);
   }
 
+  Future<dynamic> postMultipart(
+    String path, {
+    required List<int> bytes,
+    required String filename,
+    String field = 'archivo',
+    Map<String, String> fields = const {},
+    bool auth = true,
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path));
+    if (auth) {
+      final token = await getToken();
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+    }
+    request.fields.addAll(fields);
+    request.files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    return _handleResponse(response);
+  }
+
   dynamic _handleResponse(http.Response response) {
     dynamic body;
     if (response.body.isNotEmpty) {

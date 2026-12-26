@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'estadisticas_screen.dart';
 import 'login_screen.dart';
+import 'temporada_screen.dart';
 import 'usuario_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -109,7 +110,7 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             esAdmin
-                                ? 'Ingresaste como administrador. Desde acá podés gestionar los usuarios del sistema.'
+                                ? 'Ingresaste como administrador. Desde acá podés gestionar usuarios, estadísticas y temporadas.'
                                 : 'Ingresaste como ${_nombreRol(usuario?.rol ?? '')}.',
                             style: TextStyle(color: Colors.grey[700]),
                           ),
@@ -175,6 +176,63 @@ class HomeScreen extends StatelessWidget {
                               SizedBox(height: 4),
                               Text(
                                 'Rejunte de información de todas las áreas e informes virtuales',
+                                style: TextStyle(color: Colors.grey, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.grey),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TemporadaScreen()),
+                  );
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE3E8E5)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.calendar_month_outlined,
+                            color: Color(0xFF2E7D5B),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Temporada',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  color: Color(0xFF1F3D33),
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Recorridos, grupos etarios y asignación de colonos por edad',
                                 style: TextStyle(color: Colors.grey, fontSize: 13),
                               ),
                             ],

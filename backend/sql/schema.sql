@@ -1,6 +1,6 @@
 -- Compatibilidad de acceso para la base existente `colonia_lasegunda`.
 -- Las tablas operativas ya están creadas. Acá solo agregamos credenciales
--- de acceso sin modificarlas.
+-- de acceso y complementos mínimos sin modificar el esquema operativo existente.
 
 USE colonia_lasegunda;
 
@@ -43,3 +43,27 @@ SELECT 'admin@colonia.com',
 FROM personal p
 WHERE p.dni = 99999999
 ON DUPLICATE KEY UPDATE email = email;
+
+-- Espacio para fotos/videos por grupo (complemento aditivo).
+CREATE TABLE IF NOT EXISTS grupo_media (
+  id_media INT AUTO_INCREMENT PRIMARY KEY,
+  id_grupo INT NOT NULL,
+  tipo ENUM('foto','video') NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  titulo VARCHAR(150) NULL,
+  fecha_subida TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY fk_gm_grupo (id_grupo),
+  CONSTRAINT fk_gm_grupo FOREIGN KEY (id_grupo) REFERENCES grupo (id_grupo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS temporada_coordinador (
+  id_asignacion INT AUTO_INCREMENT PRIMARY KEY,
+  id_temporada INT NOT NULL,
+  id_personal INT NOT NULL,
+  desde DATE NOT NULL,
+  hasta DATE NULL,
+  KEY fk_tc_temporada (id_temporada),
+  KEY fk_tc_personal (id_personal),
+  CONSTRAINT fk_tc_temporada FOREIGN KEY (id_temporada) REFERENCES temporada (id_temporada),
+  CONSTRAINT fk_tc_personal FOREIGN KEY (id_personal) REFERENCES personal (id_personal)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
