@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../config/api_config.dart';
 import '../models/temporada.dart';
+import '../services/api_client.dart';
 import '../services/temporada_service.dart';
+import '../utils/descarga_stub.dart'
+    if (dart.library.html) '../utils/descarga_web.dart';
 import '../utils/file_picker_stub.dart'
     if (dart.library.html) '../utils/file_picker_web.dart' as picker;
 
@@ -641,6 +644,15 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
     return '$base$url';
   }
 
+  // Los archivos piden sesión, así que no alcanza con abrir la dirección.
+  Future<void> _descargarMedia(String url) async {
+    try {
+      descargar(await ApiClient.instance.bajarArchivo(url), url.split('/').last);
+    } catch (e) {
+      _ponerError(e);
+    }
+  }
+
   Future<void> _agregarMedia(GrupoEtario grupo) async {
     final detalle = _detalle;
     if (detalle == null) return;
@@ -917,7 +929,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            'Los perfiles no se borran al terminar la temporada. Pod?s volver a asignarlos manualmente en la siguiente.',
+                            'Los perfiles no se borran al terminar la temporada. Podés volver a asignarlos manualmente en la siguiente.',
                             style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                         ],
@@ -934,7 +946,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _encabezadoSeccion('Grupos etarios', subtitulo: 'Cada grupo incluye colonos, profes, planificaci?n y fotos/videos.'),
+                          _encabezadoSeccion('Grupos etarios', subtitulo: 'Cada grupo incluye colonos, profes, planificación y fotos/videos.'),
                           const SizedBox(height: 12),
                           ...detalle.grupos.map((grupo) => ExpansionTile(
                                 key: ValueKey('grupo-${grupo.id}-${grupo.colonos.length}-${grupo.docentes.length}-${grupo.actividades.length}-${grupo.media.length}'),
@@ -945,7 +957,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                   child: Text('${grupo.edadMinima ?? '?'}', style: const TextStyle(color: Color(0xFF2E7D5B), fontSize: 12, fontWeight: FontWeight.w700)),
                                 ),
                                 title: Text(grupo.nombre, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                subtitle: Text('${grupo.rango} ? ${grupo.colonos.length} colonos ? ${grupo.docentes.length} profes', style: const TextStyle(fontSize: 12)),
+                                subtitle: Text('${grupo.rango} · ${grupo.colonos.length} colonos · ${grupo.docentes.length} profes', style: const TextStyle(fontSize: 12)),
                                 children: [
                                   Align(
                                     alignment: Alignment.centerRight,
@@ -988,7 +1000,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                           contentPadding: EdgeInsets.zero,
                                           leading: const Icon(Icons.person_outline, color: Color(0xFF2E7D5B)),
                                           title: Text(c.nombreCompleto),
-                                          subtitle: Text('DNI ${c.dni} ? ${c.edad} a?os', style: const TextStyle(fontSize: 12)),
+                                          subtitle: Text('DNI ${c.dni} · ${c.edad} años', style: const TextStyle(fontSize: 12)),
                                           trailing: IconButton(
                                             tooltip: 'Quitar colono',
                                             onPressed: _accionando ? null : () => _quitarColono(grupo, c),
@@ -1004,7 +1016,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                     ),
                                   ),
                                   const Divider(),
-                                  _subtituloBloque('Planificaci?n de actividades'),
+                                  _subtituloBloque('Planificación de actividades'),
                                   if (grupo.actividades.isEmpty)
                                     const Text('Sin actividades cargadas.', style: TextStyle(color: Colors.grey, fontSize: 13))
                                   else
@@ -1013,7 +1025,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                           leading: const Icon(Icons.event_note_outlined, color: Color(0xFF2E7D5B)),
                                           title: Text(a.descripcion),
                                           subtitle: Text(
-                                            '${a.fecha}${a.profesor.isNotEmpty ? ' ? ${a.profesor}' : ''}${a.observaciones.isNotEmpty ? '\n${a.observaciones}' : ''}',
+                                            '${a.fecha}${a.profesor.isNotEmpty ? ' · ${a.profesor}' : ''}${a.observaciones.isNotEmpty ? '\n${a.observaciones}' : ''}',
                                             style: const TextStyle(fontSize: 12),
                                           ),
                                           isThreeLine: a.observaciones.isNotEmpty,
@@ -1055,6 +1067,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                                     )
                                                   : Image.network(
                                                       url,
+                                                      headers: ApiClient.instance.encabezadoSesion,
                                                       width: 72,
                                                       height: 72,
                                                       fit: BoxFit.cover,
@@ -1074,7 +1087,11 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                                   Text(m.titulo.isNotEmpty ? m.titulo : (esVideo ? 'Video' : 'Foto'),
                                                       style: const TextStyle(fontWeight: FontWeight.w600)),
                                                   const SizedBox(height: 2),
-                                                  SelectableText(url, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                  TextButton.icon(
+                                                    onPressed: () => _descargarMedia(url),
+                                                    icon: const Icon(Icons.download_outlined, size: 18),
+                                                    label: const Text('Descargar'),
+                                                  ),
                                                   const SizedBox(height: 2),
                                                   Text(esVideo ? 'Video subido' : 'Foto subida', style: const TextStyle(fontSize: 11, color: Color(0xFF2E7D5B))),
                                                 ],
@@ -1118,7 +1135,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                           if (detalle.coordinadoresAsignados.isEmpty)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 8),
-                              child: Text('Todav?a no hay coordinadores asignados a esta temporada.', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                              child: Text('Todavía no hay coordinadores asignados a esta temporada.', style: TextStyle(color: Colors.grey, fontSize: 13)),
                             )
                           else
                             ...detalle.coordinadoresAsignados.map((c) => ListTile(
@@ -1128,7 +1145,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                     child: const Icon(Icons.manage_accounts_outlined, color: Color(0xFF2E7D5B), size: 20),
                                   ),
                                   title: Text(c.nombreCompleto, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                  subtitle: Text('DNI ${c.dni}${(c.desde != null && c.desde!.isNotEmpty) ? ' ? Desde ${c.desde}' : ''}', style: const TextStyle(fontSize: 12)),
+                                  subtitle: Text('DNI ${c.dni}${(c.desde != null && c.desde!.isNotEmpty) ? ' · Desde ${c.desde}' : ''}', style: const TextStyle(fontSize: 12)),
                                   trailing: IconButton(
                                     tooltip: 'Quitar coordinador',
                                     onPressed: _accionando ? null : () => _quitarCoordinador(c),
@@ -1162,7 +1179,7 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                           if (detalle.recorridos.isEmpty)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Text('Todav?a no hay recorridos planificados en este rango de fechas.', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                              child: Text('Todavía no hay recorridos planificados en este rango de fechas.', style: TextStyle(color: Colors.grey, fontSize: 13)),
                             )
                           else
                             ...detalle.recorridos.map(
@@ -1173,10 +1190,10 @@ class _TemporadaScreenState extends State<TemporadaScreen> {
                                   child: const Icon(Icons.directions_bus_outlined, color: Color(0xFF2E7D5B), size: 20),
                                 ),
                                 title: Text(
-                                  recorrido.zona.isEmpty ? recorrido.etiqueta : '${recorrido.etiqueta} ? ${recorrido.zona}',
+                                  recorrido.zona.isEmpty ? recorrido.etiqueta : '${recorrido.etiqueta} · ${recorrido.zona}',
                                   style: const TextStyle(fontWeight: FontWeight.w600),
                                 ),
-                                subtitle: Text('${recorrido.dias} d?as ? ${recorrido.pasajeros} pasajeros ? ${recorrido.vehiculos} veh?culos ? ${recorrido.coordinadores} coordinadores'),
+                                subtitle: Text('${recorrido.dias} días · ${recorrido.pasajeros} pasajeros · ${recorrido.vehiculos} vehículos · ${recorrido.coordinadores} coordinadores'),
                                 trailing: Chip(label: Text(recorrido.estado), visualDensity: VisualDensity.compact),
                               ),
                             ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,18 +22,25 @@ class ApiClient {
   static final ApiClient instance = ApiClient._();
 
   static const _tokenKey = 'auth_token';
+  String? _token;
+
+  /// Para pedir imágenes protegidas con la sesión actual.
+  Map<String, String> get encabezadoSesion =>
+      _token == null ? const {} : {'Authorization': 'Bearer $_token'};
 
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
+    return _token = prefs.getString(_tokenKey);
   }
 
   Future<void> setToken(String token) async {
+    _token = token;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, token);
   }
 
   Future<void> clearToken() async {
+    _token = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
   }
@@ -58,6 +66,12 @@ class ApiClient {
   Future<dynamic> get(String path, {bool auth = true}) async {
     final response = await http.get(_uri(path), headers: await _headers(auth: auth));
     return _handleResponse(response);
+  }
+
+  Future<Uint8List> bajarArchivo(String url) async {
+    final response = await http.get(Uri.parse(url), headers: await _headers());
+    if (response.statusCode != 200) _handleResponse(response);
+    return response.bodyBytes;
   }
 
   Future<dynamic> post(String path, Object body, {bool auth = true}) async {

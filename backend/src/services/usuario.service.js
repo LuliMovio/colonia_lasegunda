@@ -137,6 +137,7 @@ export async function obtenerPorEmail(email) {
   const row = rows[0];
 
   return {
+    id_usuario: row.id_usuario,
     email: row.email,
     password_hash: row.password_hash,
     rol_app: row.rol_app,
@@ -320,13 +321,25 @@ export async function eliminarUsuario(id, rolForzado = null) {
   const existente = await obtenerPorId(id, rol);
   if (!existente) return false;
 
-  if (rol === 'colono') {
-    await db.query('DELETE FROM usuario WHERE dni_colono = ?', [id]);
-    await db.query('DELETE FROM colono_responsable WHERE dni_colono = ?', [id]);
-    await db.query('DELETE FROM colono WHERE dni = ?', [id]);
-  } else {
-    await db.query('DELETE FROM usuario WHERE id_personal = ?', [id]);
-    await db.query("UPDATE personal SET estado = 'INACTIVO' WHERE id_personal = ?", [id]);
+  // Todo o nada: si el colono tiene historial asociado, la base rechaza el
+  // borrado y no deben perderse su acceso ni sus responsables.
+  const conexion = await db.getConnection();
+  try {
+    await conexion.beginTransaction();
+    if (rol === 'colono') {
+      await conexion.query('DELETE FROM usuario WHERE dni_colono = ?', [id]);
+      await conexion.query('DELETE FROM colono_responsable WHERE dni_colono = ?', [id]);
+      await conexion.query('DELETE FROM colono WHERE dni = ?', [id]);
+    } else {
+      await conexion.query('DELETE FROM usuario WHERE id_personal = ?', [id]);
+      await conexion.query("UPDATE personal SET estado = 'INACTIVO' WHERE id_personal = ?", [id]);
+    }
+    await conexion.commit();
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
   }
 
   return true;

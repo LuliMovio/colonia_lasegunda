@@ -9,7 +9,7 @@ Sistema integral de gestión para la Colonia de Vacaciones de La Segunda.
 
 La API está conectada a la base existente `colonia_lasegunda`.
 
-Credenciales en `backend/.env`:
+Credenciales en `backend/.env` (también hace falta `JWT_SECRET`, una clave propia y larga: con la del ejemplo las sesiones se cierran en cada reinicio):
 
 ```env
 DB_HOST=localhost
@@ -19,7 +19,7 @@ DB_NAME=colonia_lasegunda
 DB_PORT=3306
 ```
 
-El esquema operativo (colono, personal, rol, grupo, recorrido, etc.) es el que ya ten?s.
+El esquema operativo (colono, personal, rol, grupo, recorrido, etc.) es el que ya tenés.
 
 Tablas **aditivas** creadas (no reemplazan ni modifican el esquema operativo), todas en `backend/sql/schema.sql` y ya aplicadas:
 
@@ -34,6 +34,24 @@ Usuario inicial:
 
 - Email: `admin@colonia.com`
 - Contraseña: `admin123`
+
+Cambiá esa contraseña antes de cargar datos reales: es pública para quien vea este repositorio.
+
+### Tablas de la Etapa 1
+
+`npm run db:etapa1` (en `backend/`) agrega `app_auditoria`, `app_incidencia` y `app_incidencia_seguimiento`. No toca las tablas existentes y se puede repetir.
+
+## Qué ve cada perfil
+
+La regla de "qué tiene a cargo cada persona" está en un solo lugar: `backend/src/services/asignacion.service.js`.
+
+| | Administración | Docente | Coordinador | Colono/familia |
+|---|---|---|---|---|
+| Usuarios, temporadas, estadísticas, auditoría | Sí | No | No | No |
+| Fichas | Todas | Las de su grupo (cada consulta queda registrada) | No | No |
+| Recorridos | Todos | No | Los suyos, de hoy en adelante | No |
+| Novedades e incidencias | Todas; cambia el estado | Las suyas y las de su grupo | Las suyas y las de transporte de sus recorridos | No |
+| Fotos y videos | Todos | Los de su grupo | No | No |
 
 ## Mapeo de roles
 
@@ -64,17 +82,25 @@ Endpoints:
 - `GET/POST/PUT/DELETE /api/temporadas` — temporadas, grupos etarios y asignaciones (solo admin)
 - `PUT /api/temporadas/:id/grupos/:idGrupo` — editar un grupo etario
 - `POST /api/temporadas/:id/asignar-colonos` — asignar colonos por edad
-- `POST /api/temporadas/:id/grupos/:idGrupo/colonos` / `DELETE .../:dni` ? asignaci?n manual de colonos
-- `POST /api/temporadas/:id/grupos/:idGrupo/docentes` / `DELETE .../:idAsignacion` ? profesores por grupo
-- `POST /api/temporadas/:id/grupos/:idGrupo/actividades` / `DELETE .../:idActividad` ? planificaci?n por grupo
-- `POST /api/temporadas/:id/grupos/:idGrupo/media` (multipart, campo `archivo`) / `DELETE .../:idMedia` ? fotos/videos subidos (m?x. 25 MB)
-- `POST /api/temporadas/:id/coordinadores` / `DELETE .../:idAsignacion` ? coordinadores de la temporada
+- `POST /api/temporadas/:id/grupos/:idGrupo/colonos` / `DELETE .../:dni` — asignación manual de colonos
+- `POST /api/temporadas/:id/grupos/:idGrupo/docentes` / `DELETE .../:idAsignacion` — profesores por grupo
+- `POST /api/temporadas/:id/grupos/:idGrupo/actividades` / `DELETE .../:idActividad` — planificación por grupo
+- `POST /api/temporadas/:id/grupos/:idGrupo/media` (multipart, campo `archivo`) / `DELETE .../:idMedia` — fotos/videos subidos (máx. 25 MB)
+- `POST /api/temporadas/:id/coordinadores` / `DELETE .../:idAsignacion` — coordinadores de la temporada
+- `GET /api/mi/grupos`, `GET /api/mi/grupos/:id/colonos`, `GET /api/mi/colonos/:dni` — grupo y fichas del docente
+- `GET /api/mi/recorridos` — recorridos del coordinador
+- `GET/POST /api/incidencias`, `GET /api/incidencias/:id`, `POST /api/incidencias/:id/seguimiento` — novedades e incidencias
+- `GET /api/auditoria` — registro de cambios y consultas de fichas (solo admin)
 - `GET/POST/PUT/DELETE /api/admins`
 - `GET/POST/PUT/DELETE /api/coordinadores`
 - `GET/POST/PUT/DELETE /api/profesores`
 - `GET/POST/PUT/DELETE /api/colonos`
 
 Los ABM requieren token JWT de un administrador.
+
+### Pruebas
+
+`npm test` crea desde cero una base aparte, `colonia_prueba`, con datos ficticios, usando el usuario de `backend/.env`. Nunca usa `colonia_lasegunda`. Como la definición de las tablas originales no está en el repositorio, `test/base_prueba.sql` es una reconstrucción mínima a partir de las consultas del código.
 
 ## Frontend
 
@@ -130,10 +156,10 @@ Visible solo para el perfil administrador desde el inicio (`Supervisión → Tem
   `4 y 5`, `6 y 7`, `8 y 9`, `10, 11 y 12` y `EX COLONO (13 a 17)`.
 - Los grupos se pueden editar: nombre, edad mínima y edad máxima.
 - **Asignar colonos por edad** calcula la edad al `fecha_inicio` de la temporada y guarda cada colono en `asignacion_grupo`. Si volvés a asignar, se reemplazan las asignaciones anteriores de esa temporada. Los colonos fuera de todos los rangos se informan como "sin grupo".
-- **Colonos**: asignaci?n autom?tica por edad y tambi?n manual (agregar/quitar dentro de la temporada). Los perfiles persisten al terminar la temporada.
+- **Colonos**: asignación automática por edad y también manual (agregar/quitar dentro de la temporada). Los perfiles persisten al terminar la temporada.
 - **Profes, actividades y fotos/videos**: se gestionan dentro de cada grupo etario. Las fotos/videos se **suben como archivos** (no por URL/link).
-- **Coordinadores**: se asignan a la **temporada**, nunca a los grupos etarios. Dependen de los recorridos y se muestran en una secci?n propia **debajo de la lista de grupos etarios**.
-- **Recorridos**: se muestran los recorridos que tienen `recorrido_diario` con fecha dentro del rango de la temporada. No se agreg? ninguna tabla nueva ni columna a `recorrido`. Tambi?n aparecen **debajo de la lista de grupos etarios**.
+- **Coordinadores**: se asignan a la **temporada**, nunca a los grupos etarios. Dependen de los recorridos y se muestran en una sección propia **debajo de la lista de grupos etarios**.
+- **Recorridos**: se muestran los recorridos que tienen `recorrido_diario` con fecha dentro del rango de la temporada. No se agregó ninguna tabla nueva ni columna a `recorrido`. También aparecen **debajo de la lista de grupos etarios**.
 - Al eliminar una temporada se limpian sus grupos, asignaciones, profesores, actividades, fotos/videos, coordinadores, asistencias y alertas asociadas.
 
 No se modificó el esquema operativo: se usan las tablas existentes `temporada`, `grupo`, `asignacion_grupo`, `recorrido` y `recorrido_diario`.
@@ -144,6 +170,6 @@ No se modificó el esquema operativo: se usan las tablas existentes `temporada`,
 - Login OK con el usuario admin.
 - ABM de los 4 roles probados (alta, listado y baja).
 - Estadísticas OK en el panel admin.
-- Temporada OK: alta, 5 grupos autom?ticos, asignaci?n por edad y manual, profesores, actividades, subida de fotos/videos, coordinadores por temporada, recorridos por rango y baja (probado por API y en navegador).
+- Temporada OK: alta, 5 grupos automáticos, asignación por edad y manual, profesores, actividades, subida de fotos/videos, coordinadores por temporada, recorridos por rango y baja (probado por API y en navegador).
 - `flutter analyze`: sin errores.
-- Consola del navegador: sin errores de aplicaci?n luego del login (solo el error de WebSocket del debugger de Flutter y un 401 de un token viejo al recargar la p?gina).
+- Consola del navegador: sin errores de aplicación luego del login (solo el error de WebSocket del debugger de Flutter y un 401 de un token viejo al recargar la página).

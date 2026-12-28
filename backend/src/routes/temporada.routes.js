@@ -23,6 +23,7 @@ import {
   quitarDocente,
 } from '../controllers/temporada.controller.js';
 import { requerirRol, verificarToken } from '../middleware/auth.middleware.js';
+import { auditar } from '../middleware/auditoria.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,7 +55,7 @@ const upload = multer({
 
 const router = Router();
 
-router.use(verificarToken, requerirRol('admin'));
+router.use(verificarToken, requerirRol('admin'), auditar);
 
 router.get('/', listar);
 router.get('/:id', obtener);
