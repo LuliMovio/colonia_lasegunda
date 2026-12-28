@@ -2,8 +2,13 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/comunes.dart';
+import 'auditoria_screen.dart';
 import 'estadisticas_screen.dart';
+import 'incidencias_screen.dart';
 import 'login_screen.dart';
+import 'mi_grupo_screen.dart';
+import 'mis_recorridos_screen.dart';
 import 'temporada_screen.dart';
 import 'usuario_list_screen.dart';
 
@@ -53,6 +58,57 @@ class HomeScreen extends StatelessWidget {
         icono: Icons.groups_outlined,
         color: Color(0xFF7A4E8A),
       ),
+    ];
+
+    const incidencias = _AccesoCard(
+      titulo: 'Novedades e incidencias',
+      descripcion: 'Registrar lo que pasa en la jornada y hacer el seguimiento',
+      icono: Icons.event_note_outlined,
+      destino: IncidenciasScreen(),
+    );
+    final accesos = <Widget>[
+      ...switch (usuario?.rol) {
+        'admin' => const [
+            _AccesoCard(
+              titulo: 'Estadísticas',
+              descripcion: 'Rejunte de información de todas las áreas e informes virtuales',
+              icono: Icons.insights_outlined,
+              destino: EstadisticasScreen(),
+            ),
+            _AccesoCard(
+              titulo: 'Temporada',
+              descripcion: 'Recorridos, grupos etarios y asignación de colonos por edad',
+              icono: Icons.calendar_month_outlined,
+              destino: TemporadaScreen(),
+            ),
+            incidencias,
+            _AccesoCard(
+              titulo: 'Auditoría',
+              descripcion: 'Quién consultó o cambió cada dato, y cuándo',
+              icono: Icons.history,
+              destino: AuditoriaScreen(),
+            ),
+          ],
+        'profesor' => const [
+            _AccesoCard(
+              titulo: 'Mi grupo',
+              descripcion: 'Colonos a tu cargo y sus fichas',
+              icono: Icons.groups_outlined,
+              destino: MiGrupoScreen(),
+            ),
+            incidencias,
+          ],
+        'coordinador' => const [
+            _AccesoCard(
+              titulo: 'Mis recorridos',
+              descripcion: 'Recorridos que tenés asignados de hoy en adelante',
+              icono: Icons.directions_bus_outlined,
+              destino: MisRecorridosScreen(),
+            ),
+            incidencias,
+          ],
+        _ => const <Widget>[],
+      },
     ];
 
     return Scaffold(
@@ -121,156 +177,28 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (esAdmin) ...[
+            if (accesos.isNotEmpty) ...[
               const SizedBox(height: 24),
               Text(
-                'Supervisión',
+                esAdmin ? 'Supervisión' : 'Tu trabajo',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: const Color(0xFF1F3D33),
                     ),
               ),
               const SizedBox(height: 12),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const EstadisticasScreen()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Ink(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE3E8E5)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.insights_outlined,
-                            color: Color(0xFF2E7D5B),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Estadísticas',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: Color(0xFF1F3D33),
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Rejunte de información de todas las áreas e informes virtuales',
-                                style: TextStyle(color: Colors.grey, fontSize: 13),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
-                      ],
+              ...accesos,
+            ],
+            if (esAdmin) ...[
+              const SizedBox(height: 24),
+              Text(
+                'Gestión de usuarios',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1F3D33),
                     ),
-                  ),
-                ),
               ),
               const SizedBox(height: 12),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const TemporadaScreen()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Ink(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE3E8E5)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2E7D5B).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.calendar_month_outlined,
-                            color: Color(0xFF2E7D5B),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Temporada',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: Color(0xFF1F3D33),
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Recorridos, grupos etarios y asignación de colonos por edad',
-                                style: TextStyle(color: Colors.grey, fontSize: 13),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            Text(
-              'Gestión de usuarios',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F3D33),
-                  ),
-            ),
-            const SizedBox(height: 12),
-            if (!esAdmin)
-              Card(
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFFE3E8E5)),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(
-                    'Tu rol no tiene permisos para administrar usuarios. '
-                    'Los ABM de coordinadores, colonos, administradores y profesores están disponibles para el perfil administrador.',
-                  ),
-                ),
-              )
-            else
               LayoutBuilder(
                 builder: (context, constraints) {
                   final ancho = constraints.maxWidth;
@@ -309,6 +237,7 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
               ),
+            ],
           ],
         ),
       ),
@@ -335,6 +264,45 @@ class HomeScreen extends StatelessWidget {
       default:
         return rol;
     }
+  }
+}
+
+class _AccesoCard extends StatelessWidget {
+  final String titulo;
+  final String descripcion;
+  final IconData icono;
+  final Widget destino;
+
+  const _AccesoCard({
+    required this.titulo,
+    required this.descripcion,
+    required this.icono,
+    required this.destino,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tarjeta(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        leading: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: colorPrincipal.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icono, color: colorPrincipal),
+        ),
+        title: Text(
+          titulo,
+          style: const TextStyle(fontWeight: FontWeight.w700, color: colorTexto),
+        ),
+        subtitle: Text(descripcion),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => destino)),
+      ),
+    );
   }
 }
 

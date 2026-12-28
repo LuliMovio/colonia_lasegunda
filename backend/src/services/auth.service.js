@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../utils/jwt.js';
 import { obtenerPorEmail } from './usuario.service.js';
 
 export async function login(email, password) {
@@ -19,6 +20,7 @@ export async function login(email, password) {
   }
 
   const payload = {
+    idUsuario: usuario.id_usuario,
     id: usuario.id_personal || usuario.dni_colono,
     email: usuario.email,
     rol: usuario.rol_app,
@@ -26,7 +28,7 @@ export async function login(email, password) {
     apellido: usuario.apellido,
   };
 
-  const token = jwt.sign(payload, process.env.JWT_SECRET || 'secreto_desarrollo', {
+  const token = jwt.sign(payload, JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
   });
 
